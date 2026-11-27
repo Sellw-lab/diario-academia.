@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0b0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Diário de Treino & Suplementação</title>
+<title>Diário Academia — Treino guiado para iniciantes</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 <script>
 try {
@@ -14,8 +14,10 @@ try {
   if (saved.preferences?.theme === 'light') document.documentElement.classList.add('light-theme-preload');
 } catch (_) {}
 </script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3JkG+W0f2oL9H4i2h9U5d1mR4zT8=" crossorigin="" />
 <link rel="stylesheet" href="style.css?v=20261101-yara-static">
-<script src="app.js?v=20261101-yara-static" defer></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js?v=20261101-yara-static-v7" defer></script>
 </head>
 <body>
 
@@ -62,6 +64,7 @@ try {
 </div>
 <div class="hero-chips"><span>Consistência</span><span>Hoje</span></div>
 </div>
+<div class="planner-cta card"><div><span class="eyebrow">O próximo passo</span><h2>Treine com um plano feito para si</h2><p>Conte-nos o seu objetivo, rotina e nível. Nós organizamos o treino e explicamos cada movimento.</p></div><button onclick="openPlanner()">Montar o meu plano</button></div>
 <section class="coach-card" aria-labelledby="coachTitle">
 <div class="coach-topline">
 <div class="coach-avatar" aria-hidden="true" data-state="idle">
@@ -186,6 +189,12 @@ Parabéns! Você atingiu sua meta de água hoje. Registro concluído!
 <button class="full" onclick="startWorkout()">+ Começar treino</button>
 </div>
 </section>
+<!-- GUIA E PLANO -->
+<section id="guide" class="page">
+<div class="page-intro"><span class="eyebrow">Guia para iniciantes</span><h2>O seu plano começa aqui</h2><p>Responda a 5 perguntas. O Diário Academia monta uma semana realista e explica como executar cada exercício.</p></div>
+<div class="card planner-form-card"><div class="row"><div class="field"><label for="plannerGoal">Qual é o seu objetivo?</label><select id="plannerGoal"><option value="consistencia">Começar e criar consistência</option><option value="massa">Ganhar massa muscular</option><option value="forca">Ganhar força</option><option value="emagrecer">Perder gordura e melhorar condição</option></select></div><div class="field"><label for="plannerLevel">Qual é o seu nível?</label><select id="plannerLevel"><option value="iniciante">Estou a começar</option><option value="intermediario">Já treino há algum tempo</option></select></div></div><div class="row"><div class="field"><label for="plannerDays">Dias disponíveis por semana</label><select id="plannerDays"><option value="2">2 dias</option><option value="3" selected>3 dias</option><option value="4">4 dias</option></select></div><div class="field"><label for="plannerDuration">Tempo por sessão</label><select id="plannerDuration"><option value="25">20–30 minutos</option><option value="40" selected>30–45 minutos</option><option value="60">45–60 minutos</option></select></div></div><div class="field"><label for="plannerEquipment">Onde vai treinar?</label><select id="plannerEquipment"><option value="academia">Ginásio completo</option><option value="maquinas">Prefiro máquinas</option><option value="casa">Casa / pouco equipamento</option></select></div><div class="field"><label for="plannerRestriction">Existe alguma limitação ou exercício que queira evitar? <small>(opcional)</small></label><input id="plannerRestriction" placeholder="Ex.: joelho sensível, sem agachamento"></div><button class="full" onclick="generatePersonalPlan()">Criar o meu plano</button></div>
+<div id="generatedPlan" class="generated-plan" hidden></div><div class="card safety-note"><strong>Importante para treinar com segurança</strong><p>O plano é educativo e não substitui avaliação profissional. Pare se sentir dor aguda, tonturas ou falta de ar fora do normal. Em caso de lesão ou condição médica, procure um profissional.</p></div>
+</section>
 <!-- TREINO -->
 <section id="workout" class="page">
 <div class="card">
@@ -221,6 +230,12 @@ Parabéns! Você atingiu sua meta de água hoje. Registro concluído!
   
 
 <button class="secondary full" onclick="cancelWorkout()">Cancelar treino</button>
+</section>
+<!-- ACADEMIAS -->
+<section id="gyms" class="page">
+<div class="page-intro"><span class="eyebrow">Treine perto de si</span><h2>Academias próximas</h2><p>Use a sua localização ou pesquise uma cidade para encontrar opções de treino.</p></div>
+<div class="card gym-search-card"><div class="gym-search-row"><input id="gymSearchInput" placeholder="Cidade, morada ou código postal"><button onclick="searchGyms()">Pesquisar</button></div><button class="secondary full" onclick="locateAndSearchGyms()">Usar a minha localização</button><small class="muted">A localização só é usada para pesquisar locais próximos e não é guardada.</small></div>
+<div id="gymMap" class="gym-map" aria-label="Mapa de academias próximas"></div><div id="gymResults" class="gym-results"><div class="empty">Pesquise uma cidade ou permita a localização para ver academias.</div></div>
 </section>
 <!-- HISTÓRICO -->
 <section id="history" class="page">
@@ -305,11 +320,13 @@ Parabéns! Você atingiu sua meta de água hoje. Registro concluído!
 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7"></path><path d="M5.5 9v11.5h13V9"></path><path d="M9.5 20.5v-5h5v5"></path></svg>
 <span class="nav-label">Início</span>
 </button>
-<button class="nav-btn" onclick="showPage('workout', this)" aria-label="Treino">
+<button class="nav-btn" onclick="showPage('guide', this)" aria-label="Guia"><span class="nav-icon nav-emoji">✦</span><span class="nav-label">Guia</span></button>
+	<button class="nav-btn" onclick="showPage('workout', this)" aria-label="Treino">
 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8"></path><path d="M3 10v4"></path><path d="M7 10v4"></path><path d="M19 8v8"></path><path d="M21 10v4"></path><path d="M17 10v4"></path><path d="M7 12h10"></path></svg>
 <span class="nav-label">Treino</span>
 </button>
-<button class="nav-btn" onclick="showPage('history', this)" aria-label="Histórico">
+<button class="nav-btn" onclick="showPage('gyms', this)" aria-label="Academias"><span class="nav-icon nav-emoji">⌖</span><span class="nav-label">Academias</span></button>
+	<button class="nav-btn" onclick="showPage('history', this)" aria-label="Histórico">
 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15"></path><path d="M5 19.5h15"></path><path d="m8 15 3-3 2.5 2 4.5-5"></path></svg>
 <span class="nav-label">Histórico</span>
 </button>
@@ -552,6 +569,7 @@ Parabéns! Você atingiu sua meta de água hoje. Registro concluído!
 <button class="full" onclick="addExerciseToWorkout()">Adicionar ao Treino</button>
 </div>
 </div>
+<div id="guideModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle"><div class="modal-content guide-modal-content"><div class="modal-title"><h3 id="guideModalTitle">Como executar</h3><button class="close" onclick="closeGuideModal()" aria-label="Fechar">X</button></div><div id="guideModalBody"></div></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite">Mensagem</div>
 
 </body>
