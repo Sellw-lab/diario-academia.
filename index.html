@@ -64,7 +64,7 @@ try {
 </div>
 <div class="hero-chips"><span>Consistência</span><span>Hoje</span></div>
 </div>
-<div class="planner-cta card"><div><span class="eyebrow">O próximo passo</span><h2>Treine com um plano feito para si</h2><p>Conte-nos o seu objetivo, rotina e nível. Nós organizamos o treino e explicamos cada movimento.</p></div><button onclick="openPlanner()">Montar o meu plano</button></div>
+<div class="planner-cta card"><div><span class="eyebrow">O próximo passo</span><h2>O que vai treinar hoje?</h2><p>Monte um plano simples com base no seu objetivo e tempo.</p></div><button onclick="openPlanner()">Montar plano</button></div>
 <section class="coach-card" aria-labelledby="coachTitle">
 <div class="coach-topline">
 <div class="coach-avatar" aria-hidden="true" data-state="idle">
@@ -78,7 +78,7 @@ try {
 </div>
 <span class="coach-sparkle">AI</span>
 </div>
-<div id="coachGreeting" class="coach-message">Oi! Eu sou a Y, sua assistente. Me diga quanto tempo você tem hoje e eu preparo um treino que cabe na sua rotina.</div>
+<div id="coachGreeting" class="coach-message">Oi! Eu sou a Y. Posso orientar o seu próximo treino.</div><button class="secondary compact-home-cta" onclick="openPlanner()">Abrir guia de treino</button>
 <div class="coach-suggestions" aria-label="Sugestões para a assistente">
 <button class="coach-chip" onclick="askCoach('Monte um treino de pernas em 30 minutos')">Pernas em 30 min</button>
 <button class="coach-chip" onclick="askCoach('Só consigo fazer 3 exercícios hoje')">Só 3 exercícios</button>
@@ -110,7 +110,7 @@ try {
 </div>
 </div>
 </div>
-<div class="card">
+<div class="card home-secondary-module">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
 <div>
 <h3 style="margin: 0; font-size: 16px;">Suplementação de Creatina</h3>
@@ -124,7 +124,7 @@ try {
 </div>
 <button id="homeCreatineBtn" class="full secondary" onclick="toggleCreatine()">Marcar como Tomada</button>
 </div>
-<div class="card">
+<div class="card home-secondary-module">
 <h2>Cardio nos Últimos 7 Dias</h2>
 <div class="stats">
 <div class="stat">
@@ -141,7 +141,7 @@ try {
 </div>
 </div>
 </div>
-<div class="card">
+<div class="card home-secondary-module">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 <h2 style="margin: 0;">Água</h2>
 <div id="waterStreak" class="streak-badge">0 dias</div>
@@ -174,7 +174,7 @@ Parabéns! Você atingiu sua meta de água hoje. Registro concluído!
 
 <button class="secondary full" onclick="resetWater()">Zerar água</button>
 </div>
-<div class="card">
+<div class="card home-secondary-module">
 <h2>Treino</h2>
 <div class="field">
 <label for="workoutName">Nome do treino</label>
@@ -234,7 +234,7 @@ Parabéns! Você atingiu sua meta de água hoje. Registro concluído!
 <!-- ACADEMIAS -->
 <section id="gyms" class="page">
 <div class="page-intro"><span class="eyebrow">Treine perto de si</span><h2>Academias próximas</h2><p>Use a sua localização ou pesquise uma cidade para encontrar opções de treino.</p></div>
-<div class="card gym-search-card"><div class="gym-search-row"><input id="gymSearchInput" placeholder="Cidade, morada ou código postal"><button onclick="searchGyms()">Pesquisar</button></div><button class="secondary full" onclick="locateAndSearchGyms()">Usar a minha localização</button><small class="muted">A localização só é usada para pesquisar locais próximos e não é guardada.</small></div>
+<div class="card gym-search-card"><div class="gym-search-row"><input id="gymSearchInput" placeholder="Cidade, morada ou código postal"><button onclick="searchGyms()">Pesquisar</button></div><button class="secondary full" onclick="locateAndSearchGyms()">Usar a minha localização</button><div class="gym-filter-row" role="group" aria-label="Filtrar academias"><button class="gym-filter active" data-gym-filter="all" onclick="setGymFilter('all')">Todas</button><button class="gym-filter" data-gym-filter="network" onclick="setGymFilter('network')">Redes</button><button class="gym-filter" data-gym-filter="local" onclick="setGymFilter('local')">De bairro</button></div><small class="muted">A localização só é usada para pesquisar locais próximos e não é guardada.</small></div>
 <div id="gymMap" class="gym-map" aria-label="Mapa de academias próximas"></div><div id="gymResults" class="gym-results"><div class="empty">Pesquise uma cidade ou permita a localização para ver academias.</div></div>
 </section>
 <!-- HISTÓRICO -->

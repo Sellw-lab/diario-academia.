@@ -1287,3 +1287,13 @@ body.light-theme .bottom-nav .nav-btn:not(.active) .nav-icon {
 .nav-emoji { stroke:none; }
 .bottom-nav { grid-template-columns:repeat(8, 1fr); }
 .inline-guide-btn { padding:8px 10px; font-size:11px; }
+/* Início enxuto: detalhes secundários continuam disponíveis nas áreas próprias. */
+#home .home-secondary-module { display:none; }
+#home .coach-suggestions, #home .coach-input-row, #home .coach-source { display:none; }
+.compact-home-cta { width:100%; min-height:40px; padding:9px 12px; font-size:12px; }
+.gym-filter-row { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+.gym-filter { min-height:40px; padding:8px; font-size:12px; background:var(--card2); color:var(--muted); box-shadow:none; }
+.gym-filter.active { background:var(--soft-accent); color:var(--text); border:1px solid color-mix(in srgb,var(--accent) 50%,var(--border)); }
+.gym-network-badge, .gym-local-badge { display:inline-block; margin-top:7px; padding:4px 7px; border-radius:7px; font-size:10px; font-weight:700; }
+.gym-network-badge { color:#c6beff; background:var(--soft-accent); }
+.gym-local-badge { color:var(--green); background:var(--soft-green); }

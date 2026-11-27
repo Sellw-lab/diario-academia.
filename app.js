@@ -1392,3 +1392,47 @@ window.renderCurrentWorkout = function() {
     actions.insertBefore(button, actions.firstChild);
   });
 };
+/* Academias: classificação prática entre grandes redes e opções locais. */
+let gymFilterMode = 'all';
+function isGymNetwork(gym) {
+  const text = `${gym.name || ''} ${gym.brand || ''} ${gym.operator || ''}`.toLowerCase();
+  return Boolean(gym.brand || gym.operator) || /smart fit|bluefit|selfit|bodytech|bio ritmo|bioritmo|skyfit|panobianco|wellness|fitness park|academia gaviões|velocity|just fit|mcf|conbody|red fit/.test(text);
+}
+function setGymFilter(mode) {
+  gymFilterMode = mode;
+  document.querySelectorAll('.gym-filter').forEach(button => button.classList.toggle('active', button.dataset.gymFilter === mode));
+  if (window.lastGymResults) renderGymResults(window.lastGymResults);
+}
+function renderGymResults(results) {
+  const target = document.getElementById('gymResults');
+  if (!target) return;
+  window.lastGymResults = results || [];
+  const filtered = window.lastGymResults.filter(gym => gymFilterMode === 'all' || (gymFilterMode === 'network' ? gym.network : !gym.network));
+  if (!filtered.length) {
+    target.innerHTML = `<div class="empty">Não encontrei ${gymFilterMode === 'network' ? 'redes' : gymFilterMode === 'local' ? 'academias de bairro' : 'academias'} nesta área. Tente outra cidade ou abra a pesquisa no Google Maps.</div>`;
+    return;
+  }
+  target.innerHTML = filtered.slice(0, 20).map(gym => `<article class="gym-card"><div><h3>${gym.name}</h3><p>${gym.address || 'Localização próxima'}</p><span class="${gym.network ? 'gym-network-badge' : 'gym-local-badge'}">${gym.network ? 'Rede' : 'Academia de bairro'}</span>${gym.rating ? `<div class="gym-stars">★ ${gym.rating}</div>` : ''}</div><div class="gym-actions"><button class="secondary" onclick="openMapsDirections(${gym.lat},${gym.lon})">Rotas</button><button class="secondary" onclick="openGoogleGymSearch('${encodeURIComponent(gym.name)}')">Detalhes</button></div></article>`).join('');
+}
+async function fetchNearbyGyms(lat, lon, label = 'a sua área') {
+  initGymsMap();
+  if (gymsMap) { gymsMap.setView([lat, lon], 14); L.marker([lat, lon]).addTo(gymsMap).bindPopup('Ponto de pesquisa').openPopup(); }
+  const query = `[out:json][timeout:25];(nwr[leisure=fitness_centre](around:9000,${lat},${lon});nwr[amenity=gym](around:9000,${lat},${lon});nwr[sport~"fitness|gym|bodybuilding"](around:9000,${lat},${lon}););out center tags;`;
+  const target = document.getElementById('gymResults');
+  if (target) target.innerHTML = `<div class="empty">A procurar redes e academias de bairro perto de ${label}…</div>`;
+  try {
+    const response = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
+    const payload = await response.json();
+    const results = (payload.elements || []).map(item => {
+      const tags = item.tags || {};
+      const gym = { name: tags.name || tags.brand || 'Academia sem nome', brand: tags.brand || '', operator: tags.operator || '', address: [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb'], tags['addr:city']].filter(Boolean).join(', '), lat: item.lat || item.center?.lat, lon: item.lon || item.center?.lon, rating: null };
+      gym.network = isGymNetwork(gym);
+      return gym;
+    }).filter(gym => gym.lat && gym.lon).filter((gym, index, all) => index === all.findIndex(item => `${item.name}-${item.lat}-${item.lon}` === `${gym.name}-${gym.lat}-${gym.lon}`));
+    clearGymMarkers();
+    if (gymsMap) results.slice(0, 60).forEach(gym => gymMarkers.push(L.marker([gym.lat, gym.lon]).addTo(gymsMap).bindPopup(`<strong>${gym.name}</strong><br>${gym.network ? 'Rede' : 'Academia de bairro'}<br>${gym.address || ''}`)));
+    renderGymResults(results);
+  } catch (error) {
+    if (target) target.innerHTML = '<div class="empty">O mapa não conseguiu carregar os resultados agora. <button class="secondary" onclick="openGoogleGymSearch(\'academias perto de mim\')">Abrir no Google Maps</button></div>';
+  }
+}
