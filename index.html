@@ -64,7 +64,8 @@ try {
 </div>
 <div class="hero-chips"><span>Consistência</span><span>Hoje</span></div>
 </div>
-<div class="planner-cta card"><div><span class="eyebrow">O próximo passo</span><h2>O que vai treinar hoje?</h2><p>Monte um plano simples com base no seu objetivo e tempo.</p></div><button onclick="openPlanner()">Montar plano</button></div>
+<section class="home-focus-card" aria-live="polite"><div class="focus-orb"><span>●</span></div><div class="focus-copy"><span class="eyebrow">PRÓXIMA AÇÃO</span><h2 id="homeFocusTitle">Monte o seu primeiro plano</h2><p id="homeFocusText">Defina objetivo, tempo e rotina. O Diário Academia organiza o que fazer.</p></div><button id="homeFocusButton" onclick="openPlanner()">Começar</button></section>
+<div class="home-action-grid" aria-label="Ações rápidas"><button class="home-action-tile" onclick="openPlanner()"><span class="action-icon">✦</span><strong>Meu plano</strong><small>Organizar semana</small></button><button class="home-action-tile" onclick="showPage('workout')"><span class="action-icon">▶</span><strong>Treinar agora</strong><small>Registar sessão</small></button><button class="home-action-tile" onclick="showPage('gyms')"><span class="action-icon">⌖</span><strong>Academias</strong><small>Encontrar perto</small></button></div>
 <section class="coach-card" aria-labelledby="coachTitle">
 <div class="coach-topline">
 <div class="coach-avatar" aria-hidden="true" data-state="idle">
@@ -93,8 +94,8 @@ try {
 </div>
 <small class="coach-source">Baseada na biblioteca atual, no seu histórico e no tempo disponível.</small>
 </section>
-<div class="card">
-<h2>Resumo de Hoje</h2>
+<div class="card home-summary-card">
+<div class="summary-head"><div><span class="eyebrow">ATIVIDADE</span><h2>Hoje</h2></div><span class="summary-pulse">● em acompanhamento</span></div>
 <div class="stats">
 <div class="stat">
 <strong id="todayExercises">0</strong>

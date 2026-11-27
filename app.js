@@ -1436,3 +1436,31 @@ async function fetchNearbyGyms(lat, lon, label = 'a sua área') {
     if (target) target.innerHTML = '<div class="empty">O mapa não conseguiu carregar os resultados agora. <button class="secondary" onclick="openGoogleGymSearch(\'academias perto de mim\')">Abrir no Google Maps</button></div>';
   }
 }
+function renderHomeFocus() {
+  const title = document.getElementById('homeFocusTitle');
+  const text = document.getElementById('homeFocusText');
+  const button = document.getElementById('homeFocusButton');
+  if (!title || !text || !button) return;
+  const plan = state.trainingPlan;
+  const profile = state.trainingProfile;
+  if (plan?.length) {
+    const next = plan[Math.min((state.history || []).length, plan.length - 1)];
+    title.textContent = next?.title || 'Próximo treino';
+    text.textContent = `${next?.exercises?.length || 0} exercícios · ${profile?.duration || 40} min · orientação passo a passo`;
+    button.textContent = 'Começar treino';
+    button.onclick = () => startGeneratedWorkout();
+  } else if ((state.history || []).length) {
+    title.textContent = 'Continue a sua evolução';
+    text.textContent = `${state.history.length} treino${state.history.length === 1 ? '' : 's'} registado${state.history.length === 1 ? '' : 's'}. Crie um plano para manter o ritmo.`;
+    button.textContent = 'Criar plano';
+    button.onclick = () => openPlanner();
+  } else {
+    title.textContent = 'Monte o seu primeiro plano';
+    text.textContent = 'Defina objetivo, tempo e rotina. O Diário Academia organiza o que fazer.';
+    button.textContent = 'Começar';
+    button.onclick = () => openPlanner();
+  }
+}
+const baseHomeSummary = window.updateHomeSummary;
+window.updateHomeSummary = function() { baseHomeSummary(); renderHomeFocus(); };
+window.addEventListener('load', renderHomeFocus);
